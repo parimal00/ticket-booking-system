@@ -1,0 +1,33 @@
+export interface TicketInventoryRow {
+  ticket_tier_id: number;
+  ticket_tier_name: string;
+  price_cents: number;
+  total_quantity: number;
+  available_quantity: number;
+}
+
+export interface BookingRow {
+  id: number;
+  user_id: string;
+  status: "confirmed" | "failed";
+  total_amount_cents: number;
+  created_at: Date;
+}
+
+export interface BookingItemRecord {
+  ticketTierId: number;
+  quantity: number;
+  unitPriceCents: number;
+}
+
+export interface ExistingBookingRow {
+    id: number;
+    event_id: number;
+    status: "confirmed" | "failed";
+    total_amount_cents: number;
+    created_at: Date;
+    ticket_tier_id: number;
+    ticket_tier_name: string;
+    quantity: number;
+    unit_price_cents: number;
+}
