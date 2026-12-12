@@ -1,6 +1,7 @@
 
 import { Link } from "react-router-dom";
 import { useBookings } from "../hooks/use-bookings";
+import Header from "../components/layout/Header";
 
 export default function MyBookingsPage() {
     const { data: bookings, isLoading, isError, refetch } = useBookings();
@@ -31,21 +32,7 @@ export default function MyBookingsPage() {
 
     return (
         <div className="min-h-screen bg-slate-50">
-            {/* Header */}
-            <header className="border-b border-slate-200 bg-white">
-                <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-                    <Link to="/" className="text-2xl font-bold text-indigo-600">
-                        Ticketly
-                    </Link>
-
-                    <Link
-                        to="/"
-                        className="text-sm font-medium text-slate-600 hover:text-indigo-600"
-                    >
-                        Browse Events
-                    </Link>
-                </div>
-            </header>
+            <Header />
 
             <main className="mx-auto max-w-6xl px-6 py-12">
                 <div className="mb-8">

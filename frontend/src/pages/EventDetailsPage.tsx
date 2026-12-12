@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { useEvent } from "../hooks/use-event";
+import Header from "../components/layout/Header";
 
 export default function EventDetailsPage() {
     const { id } = useParams<{ id: string }>();
@@ -69,18 +70,10 @@ export default function EventDetailsPage() {
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900">
 
-            {/* Header */}
-            <header className="border-b border-slate-200 bg-white">
-                <div className="mx-auto max-w-7xl px-6 py-5">
-                    <Link to="/" className="text-2xl font-extrabold tracking-tight text-indigo-600">
-                        Ticketly<span className="text-slate-900">.</span>
-                    </Link>
-                </div>
-            </header>
+            <Header />
 
             <main className="mx-auto max-w-7xl px-6 py-10">
 
-                {/* Back link */}
                 <Link
                     to="/"
                     className="text-sm font-medium text-slate-500 transition hover:text-indigo-600"
@@ -88,7 +81,6 @@ export default function EventDetailsPage() {
                     ← Back to events
                 </Link>
 
-                {/* Event information */}
                 <section className="mt-6 rounded-2xl bg-slate-950 px-8 py-10 text-white sm:px-10">
                     <span className="text-sm font-semibold uppercase tracking-widest text-indigo-300">
                         Live event
@@ -110,10 +102,8 @@ export default function EventDetailsPage() {
                     </div>
                 </section>
 
-                {/* Booking section */}
                 <div className="mt-10 grid gap-8 lg:grid-cols-3">
 
-                    {/* Ticket selection */}
                     <section className="lg:col-span-2">
                         <div className="mb-6">
                             <h2 className="text-2xl font-bold">
@@ -179,7 +169,6 @@ export default function EventDetailsPage() {
                         </div>
                     </section>
 
-                    {/* Booking summary */}
                     <aside className="h-fit rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
                         <h2 className="text-xl font-bold">
                             Booking summary

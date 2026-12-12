@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import type { EventResponseDTO } from "@ticket-booking/shared";
 import { useCreateBooking } from "../hooks/use-create-booking";
 import { useState } from "react";
+import Header from "../components/layout/Header";
 
 interface CheckoutState {
     event: EventResponseDTO;
@@ -95,21 +96,10 @@ export default function CheckoutPage() {
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900">
 
-            {/* Header */}
-            <header className="border-b border-slate-200 bg-white">
-                <div className="mx-auto max-w-7xl px-6 py-5">
-                    <Link
-                        to="/"
-                        className="text-2xl font-extrabold tracking-tight text-indigo-600"
-                    >
-                        Ticketly<span className="text-slate-900">.</span>
-                    </Link>
-                </div>
-            </header>
+            <Header />
 
             <main className="mx-auto max-w-7xl px-6 py-10">
 
-                {/* Back link */}
                 <Link
                     to={`/events/${event.id}`}
                     className="text-sm font-medium text-slate-500 transition hover:text-indigo-600"
@@ -130,10 +120,8 @@ export default function CheckoutPage() {
 
                 <div className="mt-10 grid gap-8 lg:grid-cols-3">
 
-                    {/* Event and ticket details */}
                     <section className="space-y-6 lg:col-span-2">
 
-                        {/* Event information */}
                         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                             <span className="text-xs font-semibold uppercase tracking-widest text-indigo-600">
                                 Event details
@@ -149,7 +137,6 @@ export default function CheckoutPage() {
                             </div>
                         </div>
 
-                        {/* Selected tickets */}
                         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                             <h2 className="text-xl font-bold">
                                 Your tickets
@@ -191,7 +178,6 @@ export default function CheckoutPage() {
                         </div>
                     </section>
 
-                    {/* Order summary */}
                     <aside className="h-fit rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
                         <h2 className="text-xl font-bold">
                             Order summary

@@ -5,6 +5,7 @@ import type {
     BookingResponseDTO,
     EventResponseDTO,
 } from "@ticket-booking/shared";
+import Header from "../components/layout/Header";
 
 interface BookingResultState {
     booking: BookingResponseDTO;
@@ -16,7 +17,6 @@ export default function BookingResultPage() {
 
     const state = location.state as BookingResultState | null;
 
-    // Prevent direct access without booking data.
     if (!state?.booking || !state?.event) {
         return <Navigate to="/" replace />;
     }
@@ -42,20 +42,9 @@ export default function BookingResultPage() {
 
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900">
-            {/* Header */}
-            <header className="border-b border-slate-200 bg-white">
-                <div className="mx-auto max-w-7xl px-6 py-5">
-                    <Link
-                        to="/"
-                        className="text-2xl font-extrabold tracking-tight text-indigo-600"
-                    >
-                        Ticketly<span className="text-slate-900">.</span>
-                    </Link>
-                </div>
-            </header>
+            <Header />
 
             <main className="mx-auto max-w-3xl px-6 py-12">
-                {/* Result status */}
                 <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
 
                     <div
@@ -108,7 +97,6 @@ export default function BookingResultPage() {
                             : "Unfortunately, your payment could not be processed. Your tickets have not been deducted from the available inventory."}
                     </p>
 
-                    {/* Booking reference */}
                     <div className="mt-8 rounded-lg bg-slate-50 p-5">
                         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                             Booking reference
@@ -124,7 +112,6 @@ export default function BookingResultPage() {
                     </div>
                 </div>
 
-                {/* Booking details */}
                 <div className="mt-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                     <h2 className="text-xl font-bold">
                         Booking details
@@ -141,7 +128,6 @@ export default function BookingResultPage() {
                         </div>
                     </div>
 
-                    {/* Ticket items */}
                     <div className="divide-y divide-slate-100">
                         {booking.items.map((item) => (
                             <div
@@ -166,7 +152,6 @@ export default function BookingResultPage() {
                         ))}
                     </div>
 
-                    {/* Total */}
                     <div className="flex items-center justify-between border-t border-slate-200 pt-5">
                         <span className="font-semibold">
                             Total
@@ -178,7 +163,6 @@ export default function BookingResultPage() {
                     </div>
                 </div>
 
-                {/* Actions */}
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                     <Link
                         to="/"

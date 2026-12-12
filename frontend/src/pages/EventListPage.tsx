@@ -1,6 +1,7 @@
 
 import { Link } from "react-router-dom";
 import { useEvents } from "../hooks/use-event";
+import Header from "../components/layout/Header";
 
 export default function EventListPage() {
     const {
@@ -13,22 +14,7 @@ export default function EventListPage() {
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900">
 
-            <header className="border-b border-slate-200 bg-white">
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-                    <Link to="/" className="text-2xl font-extrabold tracking-tight text-indigo-600">
-                        Ticketly<span className="text-slate-900">.</span>
-                    </Link>
-
-                    <nav className="flex items-center gap-6 text-sm font-medium text-slate-600">
-                        <a href="#events" className="transition hover:text-indigo-600">
-                            Explore Events
-                        </a>
-                        <span className="hidden sm:inline">
-                            Your next experience starts here.
-                        </span>
-                    </nav>
-                </div>
-            </header>
+             <Header />
 
             <section className="bg-slate-950 px-6 py-20 text-white">
                 <div className="mx-auto max-w-7xl">
@@ -202,7 +188,6 @@ export default function EventListPage() {
                 )}
             </main>
 
-            {/* Footer */}
             <footer className="border-t border-slate-200 bg-white px-6 py-8">
                 <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-sm text-slate-400 sm:flex-row">
                     <p>
