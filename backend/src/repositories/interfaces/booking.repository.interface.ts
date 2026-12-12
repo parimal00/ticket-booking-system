@@ -3,8 +3,10 @@ import type {
     BookingRow,
     BookingItemRecord,
     TicketInventoryRow,
+    BookingHistoryResponseDTO,
     ExistingBookingRow,
-} from "../../types/booking.types.js";
+    BookingHistoryRow,
+} from "@ticket-booking/shared";
 
 export interface BookingRepositoryInterface {
     findInventoryForUpdate(
@@ -44,4 +46,9 @@ export interface BookingRepositoryInterface {
         userId: string,
         idempotencyKey: string,
     ): Promise<ExistingBookingRow[]>;
+
+    findBookingsByUserId(
+       client: PoolClient,
+        userId: string,
+    ): Promise<BookingHistoryRow[]>;
 }

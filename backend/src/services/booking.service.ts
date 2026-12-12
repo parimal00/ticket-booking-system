@@ -7,7 +7,7 @@ import type { BookingResponseDTO } from "../dtos/booking-response.dto.js";
 import type { PaymentProcessor } from "./payment/payment-processor.interface.js";
 import { BookingMapper } from "../mappers/booking.mapper.js";
 import type { PoolClient } from "pg";
-import type { TicketInventoryRow } from "../types/booking.types.js";
+import type { BookingHistoryResponseDTO, TicketInventoryRow } from "@ticket-booking/shared";
 
 // PaymentProcessor is injected so the booking service doesn't depend on a specific payment provider.
 export class BookingService {
@@ -135,6 +135,22 @@ export class BookingService {
         } catch (error) {
             await client.query("ROLLBACK");
             throw error;
+        } finally {
+            client.release();
+        }
+    }
+
+    async getBookingsByUserId(
+        userId: string,
+    ): Promise<BookingHistoryResponseDTO[]> {
+        const client = await pool.connect();
+        try {
+            const bookings = await this.bookingRepository.findBookingsByUserId(
+                client,
+                userId,
+            );
+
+            return BookingMapper.toBookingHistoryDTOs(bookings);
         } finally {
             client.release();
         }

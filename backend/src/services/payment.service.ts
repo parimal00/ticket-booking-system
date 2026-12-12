@@ -11,7 +11,8 @@ export class PaymentService {
     await new Promise((resolve) => setTimeout(resolve, 500));
 
     // Simulate payment success or failure.
-    const success = Math.random() < 0.9;
+    // const success = Math.random() < 0.9;
+    const success = true; 
 
     return {
       success,

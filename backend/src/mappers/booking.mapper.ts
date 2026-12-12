@@ -1,4 +1,4 @@
-import type { BookingItemRecord, ExistingBookingRow, TicketInventoryRow } from "../types/booking.types.js";
+import type { BookingHistoryResponseDTO, BookingHistoryRow, BookingItemRecord, ExistingBookingRow, TicketInventoryRow } from "@ticket-booking/shared"
 import type { BookingItemResponseDTO, BookingResponseDTO } from "../dtos/booking-response.dto.js";
 import type { CreateBookingRequestDTO } from "../dtos/booking-request.dto.js";
 import { AppError } from "../utils/app-error.js";
@@ -67,5 +67,46 @@ export class BookingMapper {
                 unitPriceCents: ticketInventory.price_cents,
             };
         });
+    }
+
+    static toBookingHistoryDTOs(
+        rows: BookingHistoryRow[],
+    ): BookingHistoryResponseDTO[] {
+        const bookings = new Map<number, BookingHistoryResponseDTO>();
+
+        for (const row of rows) {
+            const bookingId = Number(row.booking_id);
+
+            let booking = bookings.get(bookingId);
+
+            if (!booking) {
+                booking = {
+                    id: bookingId,
+                    eventId: Number(row.event_id),
+                    eventName: row.event_name,
+                    venue: row.venue,
+                    startsAt: new Date(row.starts_at).toISOString(),
+                    status: row.status,
+                    items: [],
+                    totalAmountCents: row.total_amount_cents,
+                    createdAt: new Date(row.created_at).toISOString(),
+                };
+
+                bookings.set(bookingId, booking);
+            }
+
+            const quantity = row.quantity;
+            const unitPriceCents = row.unit_price_cents;
+
+            booking.items.push({
+                ticketTierId: Number(row.ticket_tier_id),
+                ticketTierName: row.ticket_tier_name,
+                quantity,
+                unitPriceCents,
+                subtotalCents: quantity * unitPriceCents,
+            });
+        }
+
+        return Array.from(bookings.values());
     }
 }

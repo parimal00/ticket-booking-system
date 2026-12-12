@@ -10,7 +10,7 @@ export class MockPaymentProcessor implements PaymentProcessor {
 
     // Simulate payment success or failure.
     // const success = Math.random() < 0.9;
-    const success = false
+    const success = true
 
     return {
       success,

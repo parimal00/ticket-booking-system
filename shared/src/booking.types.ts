@@ -31,3 +31,20 @@ export interface ExistingBookingRow {
     quantity: number;
     unit_price_cents: number;
 }
+
+export interface BookingHistoryRow {
+    booking_id: number;
+    status: "confirmed" | "failed";
+    total_amount_cents: number;
+    created_at: Date;
+    event_id: number;
+    event_name: string;
+    venue: string;
+    starts_at: Date;
+    ticket_tier_id: number;
+    ticket_tier_name: string;
+    quantity: number;
+    unit_price_cents: number;
+}
+
+

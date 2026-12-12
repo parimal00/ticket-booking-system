@@ -13,4 +13,9 @@ router.post(
   bookingController.createBooking,
 );
 
+router.get(
+    "/",
+    bookingController.getBookings,
+);
+
 export default router;

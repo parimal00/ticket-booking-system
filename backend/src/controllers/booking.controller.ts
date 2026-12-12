@@ -18,7 +18,7 @@ export class BookingController {
     next: NextFunction,
   ): Promise<void> {
     try {
-        //mock user
+      //mock user
       const userId = "user_123";
 
       const idempotencyKey = req.header("Idempotency-Key");
@@ -36,6 +36,25 @@ export class BookingController {
       res.status(201).json({
         status: "success",
         data: booking,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getBookings(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const userId = "user_123"; // Mock user
+
+      const bookings = await bookingService.getBookingsByUserId(userId);
+
+      res.status(200).json({
+        status: "success",
+        data: bookings,
       });
     } catch (error) {
       next(error);

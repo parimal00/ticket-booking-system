@@ -7,7 +7,9 @@ import type {
     BookingItemRecord,
     TicketInventoryRow,
     ExistingBookingRow,
-} from "../types/booking.types.js";
+    BookingHistoryResponseDTO,
+    BookingHistoryRow,
+} from "@ticket-booking/shared";
 
 export class BookingRepository implements BookingRepositoryInterface {
     async findInventoryForUpdate(
@@ -168,6 +170,42 @@ export class BookingRepository implements BookingRepositoryInterface {
         ORDER BY bi.id ASC
         `,
             [userId, idempotencyKey],
+        );
+
+        return result.rows;
+    }
+
+
+    async findBookingsByUserId(
+        client: PoolClient,
+        userId: string,
+    ): Promise<BookingHistoryRow[]> {
+        const result = await client.query<BookingHistoryRow>(
+            `
+        SELECT
+            b.id AS booking_id,
+            b.status,
+            b.total_amount_cents,
+            b.created_at,
+            e.id AS event_id,
+            e.name AS event_name,
+            e.venue,
+            e.starts_at,
+            bi.ticket_tier_id,
+            t.name AS ticket_tier_name,
+            bi.quantity,
+            bi.unit_price_cents
+        FROM bookings b
+        INNER JOIN booking_items bi
+            ON bi.booking_id = b.id
+        INNER JOIN ticket_tiers t
+            ON t.id = bi.ticket_tier_id
+        INNER JOIN events e
+            ON e.id = t.event_id
+        WHERE b.user_id = $1
+        ORDER BY b.created_at DESC, b.id DESC, bi.id ASC
+        `,
+            [userId],
         );
 
         return result.rows;
