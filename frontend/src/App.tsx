@@ -11,6 +11,7 @@ import EventDetailsPage from "./pages/EventDetailsPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import BookingResultPage from "./pages/BookingResultPage";
 import MyBookingsPage from "./pages/MyBookingPage";
+import MockPaymentPage from "./pages/MockPaymentPage";
 
 export default function App() {
     return (
@@ -24,6 +25,7 @@ export default function App() {
                 <Route path="/checkout" element={<CheckoutPage />} />
                 <Route path="/booking/result" element={<BookingResultPage />} />
                 <Route path="/bookings" element={<MyBookingsPage />} />
+                <Route path="/payment" element={<MockPaymentPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
         </BrowserRouter>

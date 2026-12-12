@@ -40,6 +40,7 @@ export class BookingMapper {
             status: firstRow.status,
             totalAmountCents: firstRow.total_amount_cents,
             createdAt: firstRow.created_at.toISOString(),
+            expiresAt: firstRow.expires_at?.toISOString() ?? null,
             items: rows.map((row) => ({
                 ticketTierId: row.ticket_tier_id,
                 ticketTierName: row.ticket_tier_name,

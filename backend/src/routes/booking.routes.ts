@@ -18,4 +18,9 @@ router.get(
     bookingController.getBookings,
 );
 
+router.post(
+    "/:id/pay",
+    bookingController.processPayment
+);
+
 export default router;

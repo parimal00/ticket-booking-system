@@ -60,4 +60,28 @@ export class BookingController {
       next(error);
     }
   }
+
+  async processPayment(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      //mock user
+      const userId = "user_123";
+      const bookingId = Number(req.params.id);
+
+      const booking = await bookingService.processPayment(
+        userId,
+        bookingId,
+      );
+
+      res.status(200).json({
+        success: true,
+        data: booking,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }

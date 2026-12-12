@@ -9,9 +9,10 @@ export interface TicketInventoryRow {
 export interface BookingRow {
   id: number;
   user_id: string;
-  status: "confirmed" | "failed";
+  status: "confirmed" | "failed" | "pending" | "processing" | "expired";
   total_amount_cents: number;
   created_at: Date;
+  expires_at: Date | null;
 }
 
 export interface BookingItemRecord {
@@ -23,18 +24,19 @@ export interface BookingItemRecord {
 export interface ExistingBookingRow {
     id: number;
     event_id: number;
-    status: "confirmed" | "failed";
+    status: "confirmed" | "failed" | "pending"  | "expired";
     total_amount_cents: number;
     created_at: Date;
     ticket_tier_id: number;
     ticket_tier_name: string;
     quantity: number;
     unit_price_cents: number;
+    expires_at: Date | null;
 }
 
 export interface BookingHistoryRow {
     booking_id: number;
-    status: "confirmed" | "failed";
+    status: "confirmed" | "failed" | "pending"  | "expired";
     total_amount_cents: number;
     created_at: Date;
     event_id: number;

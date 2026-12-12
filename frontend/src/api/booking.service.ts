@@ -33,4 +33,14 @@ export class BookingService {
 
         return response.data.data;
     }
+
+    static async processPayment(
+        bookingId: number,
+    ): Promise<BookingResponseDTO> {
+        const response = await api.post<ApiResponse<BookingResponseDTO>>(
+            `/bookings/${bookingId}/pay`,
+        );
+
+        return response.data.data;
+    }
 }

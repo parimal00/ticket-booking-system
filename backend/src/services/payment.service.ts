@@ -6,18 +6,16 @@ export interface PaymentResult {
 export class PaymentService {
   async processPayment(
     amountCents: number,
+    idempotencyKey: string,
   ): Promise<PaymentResult> {
-    // Simulate a payment processing delay.
     await new Promise((resolve) => setTimeout(resolve, 500));
 
-    // Simulate payment success or failure.
-    // const success = Math.random() < 0.9;
-    const success = true; 
+    const success = true;
 
     return {
       success,
       transactionId: success
-        ? `mock_${Date.now()}`
+        ? `mock_${idempotencyKey}`
         : null,
     };
   }

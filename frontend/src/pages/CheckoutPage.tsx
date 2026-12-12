@@ -74,20 +74,12 @@ export default function CheckoutPage() {
             },
             {
                 onSuccess: (booking) => {
-                    console.log("Booking response:", booking);
-
-                    if (booking.status === "confirmed") {
-                        console.log("Booking confirmed!");
-                    } else {
-                        console.log("Payment failed!");
-                    }
-
-                    navigate("/booking/result", {
-                        state: {
-                            booking,
-                            event,
-                        },
-                    });
+                   navigate("/payment", {
+                    state: {
+                        booking,
+                        event,
+                    },
+                });
                 },
             },
         );

@@ -19,9 +19,28 @@ export interface BookingRepositoryInterface {
         client: PoolClient,
         userId: string,
         idempotencyKey: string,
-        status: "confirmed" | "failed",
+        status: "confirmed" | "failed" | "pending" | "processing" | "expired",
         totalAmountCents: number,
+        expiresAt: Date | null,
     ): Promise<BookingRow>;
+
+    findBookingByIdForUpdate(
+        client: PoolClient,
+        bookingId: number,
+        userId: string,
+    ): Promise<BookingRow | null>;
+
+    updateBookingStatus(
+        client: PoolClient,
+        bookingId: number,
+        status: "pending" | "confirmed" | "failed" | "expired" | "processing",
+    ): Promise<void>;
+
+    restoreInventory(
+        client: PoolClient,
+        ticketTierId: number,
+        quantity: number,
+    ): Promise<void>;
 
     insertBookingItems(
         client: PoolClient,
@@ -48,7 +67,18 @@ export interface BookingRepositoryInterface {
     ): Promise<ExistingBookingRow[]>;
 
     findBookingsByUserId(
-       client: PoolClient,
+        client: PoolClient,
         userId: string,
     ): Promise<BookingHistoryRow[]>;
+
+    findBookingItems(
+        client: PoolClient,
+        bookingId: number,
+    ): Promise<BookingItemRecord[]>;
+
+    findByBookingId(
+        client: PoolClient,
+        bookingId: number,
+        userId: string,
+    ): Promise<ExistingBookingRow[]>;
 }

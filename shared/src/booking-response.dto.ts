@@ -9,7 +9,7 @@ export interface BookingItemResponseDTO {
 export interface BookingResponseDTO {
   id: number;
   eventId: number;
-  status: "confirmed" | "failed";
+  status: "confirmed" | "failed" | "pending"  |"processing" | "expired";
   items: BookingItemResponseDTO[];
   totalAmountCents: number;
   createdAt: string;
@@ -21,7 +21,7 @@ export interface BookingHistoryResponseDTO {
     eventName: string;
     venue: string;
     startsAt: string;
-    status: "confirmed" | "failed";
+    status: "confirmed" | "failed" | "pending"  | "processing" | "expired";
     items: BookingHistoryItemDTO[];
     totalAmountCents: number;
     createdAt: string;

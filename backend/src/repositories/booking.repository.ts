@@ -49,8 +49,9 @@ export class BookingRepository implements BookingRepositoryInterface {
         client: PoolClient,
         userId: string,
         idempotencyKey: string,
-        status: "confirmed" | "failed",
+        status: "confirmed" | "failed" | "pending" | "processing" | "expired",
         totalAmountCents: number,
+        expiresAt: Date | null
     ): Promise<BookingRow> {
         //the idempotency_key is used to prevent duplicate bookings in case of network issues or retries.
         //Basically we just check if a booking with the same idempotency_key already exists for the user, and if it does, we return that booking instead of creating a new one.
@@ -58,16 +59,23 @@ export class BookingRepository implements BookingRepositoryInterface {
 
         const result = await client.query<BookingRow>(
             `
-      INSERT INTO bookings (
-        user_id,
-        idempotency_key,
-        status,
-        total_amount_cents
-      )
-      VALUES ($1, $2, $3, $4)
-      RETURNING id, user_id, status, total_amount_cents, created_at
-      `,
-            [userId, idempotencyKey, status, totalAmountCents],
+        INSERT INTO bookings (
+            user_id,
+            idempotency_key,
+            status,
+            total_amount_cents,
+            expires_at
+        )
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING
+            id,
+            user_id,
+            status,
+            total_amount_cents,
+            created_at,
+            expires_at
+        `,
+            [userId, idempotencyKey, status, totalAmountCents, expiresAt],
         );
 
         const booking = result.rows[0];
@@ -77,6 +85,74 @@ export class BookingRepository implements BookingRepositoryInterface {
         }
 
         return booking;
+    }
+
+    async findBookingByIdForUpdate(
+        client: PoolClient,
+        bookingId: number,
+        userId: string,
+    ): Promise<BookingRow | null> {
+        const result = await client.query<BookingRow>(
+            `
+        SELECT
+            id,
+            user_id,
+            status,
+            total_amount_cents,
+            created_at,
+            expires_at
+        FROM bookings
+        WHERE id = $1
+          AND user_id = $2
+        FOR UPDATE
+        `,
+            [bookingId, userId],
+        );
+
+        return result.rows[0] ?? null;
+    }
+
+    async updateBookingStatus(
+        client: PoolClient,
+        bookingId: number,
+        status: "pending" | "confirmed" | "failed" | "expired",
+    ): Promise<void> {
+        const result = await client.query(
+            `
+        UPDATE bookings
+        SET
+            status = $1,
+            updated_at = NOW()
+        WHERE id = $2
+        `,
+            [status, bookingId],
+        );
+
+        if (result.rowCount !== 1) {
+            throw new Error("Booking status update failed");
+        }
+    }
+
+    async restoreInventory(
+        client: PoolClient,
+        ticketTierId: number,
+        quantity: number,
+    ): Promise<void> {
+        const result = await client.query(
+            `
+        UPDATE ticket_inventory
+        SET
+            available_quantity = available_quantity + $1,
+            updated_at = NOW()
+        WHERE ticket_tier_id = $2
+          AND available_quantity + $1 <= total_quantity
+        `,
+            [quantity, ticketTierId],
+        );
+
+        if (result.rowCount !== 1) {
+            throw new Error("Ticket inventory restoration failed");
+        }
     }
 
     async insertBookingItems(
@@ -206,6 +282,67 @@ export class BookingRepository implements BookingRepositoryInterface {
         ORDER BY b.created_at DESC, b.id DESC, bi.id ASC
         `,
             [userId],
+        );
+
+        return result.rows;
+    }
+
+    async findBookingItems(
+        client: PoolClient,
+        bookingId: number,
+    ): Promise<BookingItemRecord[]> {
+        const result = await client.query<{
+            ticket_tier_id: number;
+            quantity: number;
+            unit_price_cents: number;
+        }>(
+            `
+        SELECT
+            ticket_tier_id,
+            quantity,
+            unit_price_cents
+        FROM booking_items
+        WHERE booking_id = $1
+        ORDER BY ticket_tier_id ASC
+        `,
+            [bookingId],
+        );
+
+        return result.rows.map((row) => ({
+            ticketTierId: row.ticket_tier_id,
+            quantity: row.quantity,
+            unitPriceCents: row.unit_price_cents,
+        }));
+    }
+
+    async findByBookingId(
+        client: PoolClient,
+        bookingId: number,
+        userId: string,
+    ): Promise<ExistingBookingRow[]> {
+        const result = await client.query<ExistingBookingRow>(
+            `
+        SELECT
+            b.id,
+            b.user_id,
+            b.status,
+            b.total_amount_cents,
+            b.created_at,
+            b.expires_at,
+            e.id AS event_id,
+            bi.ticket_tier_id,
+            tt.name AS ticket_tier_name,
+            bi.quantity,
+            bi.unit_price_cents
+        FROM bookings b
+        INNER JOIN booking_items bi ON bi.booking_id = b.id
+        INNER JOIN ticket_tiers tt ON tt.id = bi.ticket_tier_id
+        INNER JOIN events e ON e.id = tt.event_id
+        WHERE b.id = $1
+          AND b.user_id = $2
+        ORDER BY bi.ticket_tier_id ASC
+        `,
+            [bookingId, userId],
         );
 
         return result.rows;
