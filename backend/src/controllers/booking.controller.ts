@@ -19,7 +19,7 @@ export class BookingController {
   ): Promise<void> {
     try {
       //mock user
-      const userId = "user_123";
+      const userId = req.user.id;
 
       const idempotencyKey = req.header("Idempotency-Key");
 
@@ -48,7 +48,7 @@ export class BookingController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const userId = "user_123"; // Mock user
+      const userId = req.user.id;
 
       const bookings = await bookingService.getBookingsByUserId(userId);
 
@@ -68,7 +68,7 @@ export class BookingController {
   ): Promise<void> {
     try {
       //mock user
-      const userId = "user_123";
+      const userId = req.user.id;
       const bookingId = Number(req.params.id);
 
       const booking = await bookingService.processPayment(

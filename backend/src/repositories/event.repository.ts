@@ -1,5 +1,5 @@
 import { pool } from "../database/pool.js";
-import type { EventRow } from "../types/event.types.js";
+import type { EventRow } from "@ticket-booking/shared";
 import type { EventRepositoryInterface } from "./interfaces/event.repository.interface.js";
 
 export class EventRepository implements EventRepositoryInterface {

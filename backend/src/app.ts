@@ -3,7 +3,7 @@ import cors from "cors";
 import eventRoutes from "./routes/event.routes.js";
 import bookingRoutes from "./routes/booking.routes.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
-
+import { mockAuth } from "./middlewares/mock-auth.middleware.js";
 const app = express();
 
 app.use(cors());
@@ -15,6 +15,9 @@ app.get("/health", (_req, res) => {
     message: "Ticket Booking API is running",
   });
 });
+
+//adding user in each request
+app.use("/api", mockAuth);
 
 app.use("/api/events", eventRoutes);
 app.use("/api/bookings", bookingRoutes);
