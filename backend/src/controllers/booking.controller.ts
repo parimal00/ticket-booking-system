@@ -1,17 +1,28 @@
 import type { Request, Response, NextFunction } from "express";
 
 import { BookingRepository } from "../repositories/booking.repository.js";
-import { BookingService } from "../services/booking.service.js";
+// import { BookingService } from "../services/booking.service.js";
 import { AppError } from "../utils/app-error.js";
 import { PaymentFactory } from "../services/payment/payment.factory.js";
 
 //select the payment processor to use. Just changing this parameter will change the payment processor used by the booking service.
-const paymentProcessor = PaymentFactory.create("mock");
+// const paymentProcessor = PaymentFactory.create("mock");
 
-const bookingRepository = new BookingRepository();
-const bookingService = new BookingService(bookingRepository, paymentProcessor);
+// const bookingRepository = new BookingRepository();
+// const bookingService = new BookingService(bookingRepository, paymentProcessor);
+
+import type { BookingService } from "../services/booking.service.js";
+
+interface BookingControllerDependencies {
+    bookingService: BookingService;
+}
 
 export class BookingController {
+  private readonly bookingService: BookingService;
+
+    constructor({ bookingService }: BookingControllerDependencies) {
+        this.bookingService = bookingService;
+    }
   async createBooking(
     req: Request,
     res: Response,
@@ -27,7 +38,7 @@ export class BookingController {
         throw new AppError("Idempotency-Key header is required", 400);
       }
 
-      const booking = await bookingService.createBooking(
+      const booking = await this.bookingService.createBooking(
         userId,
         idempotencyKey,
         req.body,
@@ -50,7 +61,7 @@ export class BookingController {
     try {
       const userId = req.user.id;
 
-      const bookings = await bookingService.getBookingsByUserId(userId);
+      const bookings = await this.bookingService.getBookingsByUserId(userId);
 
       res.status(200).json({
         status: "success",
@@ -71,7 +82,7 @@ export class BookingController {
       const userId = req.user.id;
       const bookingId = Number(req.params.id);
 
-      const booking = await bookingService.processPayment(
+      const booking = await this.bookingService.processPayment(
         userId,
         bookingId,
       );

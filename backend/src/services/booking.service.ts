@@ -1,4 +1,4 @@
-import { pool } from "../database/pool.js";
+import type { Pool } from "pg";
 import { AppError } from "../utils/app-error.js";
 
 import type { BookingRepositoryInterface } from "../repositories/interfaces/booking.repository.interface.js";
@@ -9,19 +9,34 @@ import { BookingMapper } from "../mappers/booking.mapper.js";
 import type { PoolClient } from "pg";
 import type { BookingHistoryResponseDTO, BookingRow, TicketInventoryRow } from "@ticket-booking/shared";
 
+interface BookingServiceDependencies {
+    bookingRepository: BookingRepositoryInterface;
+    paymentProcessor: PaymentProcessor;
+    pool: Pool;
+}
+
 // PaymentProcessor is injected so the booking service doesn't depend on a specific payment provider.
 export class BookingService {
-    constructor(
-        private readonly bookingRepository: BookingRepositoryInterface,
-        private readonly paymentProcessor: PaymentProcessor,
-    ) { }
+    private readonly bookingRepository: BookingRepositoryInterface;
+    private readonly paymentProcessor: PaymentProcessor;
+    private readonly pool: Pool;
+
+    constructor({
+        bookingRepository,
+        paymentProcessor,
+        pool,
+    }: BookingServiceDependencies) {
+        this.bookingRepository = bookingRepository;
+        this.paymentProcessor = paymentProcessor;
+        this.pool = pool;
+    }
 
     async createBooking(
         userId: string,
         idempotencyKey: string,
         bookingData: CreateBookingRequestDTO,
     ): Promise<BookingResponseDTO> {
-        const client = await pool.connect();
+        const client = await this.pool.connect();
 
         try {
             await client.query("BEGIN");
@@ -140,7 +155,7 @@ export class BookingService {
         let reservationExpired = false;
 
         // TRANSACTION A: Claim the booking.
-        const client = await pool.connect();
+        const client = await this.pool.connect();
 
         try {
             await client.query("BEGIN");
@@ -219,7 +234,7 @@ export class BookingService {
         );
 
         // Finalize the booking.
-        const finalizeClient = await pool.connect();
+        const finalizeClient = await this.pool.connect();
 
         try {
             await finalizeClient.query("BEGIN");
@@ -276,7 +291,7 @@ export class BookingService {
         }
 
         // Fetch the finalized booking and construct its response DTO.
-        const responseClient = await pool.connect();
+        const responseClient = await this.pool.connect();
 
         try {
             const rows = await this.bookingRepository.findByBookingId(
@@ -294,7 +309,7 @@ export class BookingService {
     async getBookingsByUserId(
         userId: string,
     ): Promise<BookingHistoryResponseDTO[]> {
-        const client = await pool.connect();
+        const client = await this.pool.connect();
         try {
             const bookings = await this.bookingRepository.findBookingsByUserId(
                 client,

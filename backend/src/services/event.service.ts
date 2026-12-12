@@ -3,10 +3,15 @@ import { EventMapper } from "../mappers/event.mapper.js";
 import type { EventResponseDTO } from "../dtos/event-response.dto.js";
 import { AppError } from "../utils/app-error.js";
 
+interface EventServiceDependencies {
+    eventRepository: EventRepositoryInterface;
+}
 export class EventService {
-    constructor(
-        private readonly eventRepository: EventRepositoryInterface,
-    ) { }
+    private readonly eventRepository: EventRepositoryInterface;
+
+    constructor({ eventRepository }: EventServiceDependencies) {
+        this.eventRepository = eventRepository;
+    }
 
     async getAllEvents(): Promise<EventResponseDTO[]> {
         const rows = await this.eventRepository.findAll();

@@ -1,20 +1,25 @@
-
 import type { Request, Response, NextFunction } from "express";
-import { EventRepository } from "../repositories/event.repository.js";
-import { EventService } from "../services/event.service.js";
+import type { EventService } from "../services/event.service.js";
 import { AppError } from "../utils/app-error.js";
 
-const eventRepository = new EventRepository();
-const eventService = new EventService(eventRepository);
+interface EventControllerDependencies {
+    eventService: EventService;
+}
 
 export class EventController {
+    private readonly eventService: EventService;
+
+    constructor({ eventService }: EventControllerDependencies) {
+        this.eventService = eventService;
+    }
+
     async getAllEvents(
         _req: Request,
         res: Response,
         next: NextFunction,
     ): Promise<void> {
         try {
-            const events = await eventService.getAllEvents();
+            const events = await this.eventService.getAllEvents();
 
             res.status(200).json({
                 status: "success",
@@ -37,7 +42,7 @@ export class EventController {
                 throw new AppError("Invalid event ID", 400);
             }
 
-            const event = await eventService.getEventById(id);
+            const event = await this.eventService.getEventById(id);
 
             res.status(200).json({
                 status: "success",

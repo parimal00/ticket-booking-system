@@ -1,11 +1,13 @@
 import { Router } from "express";
-import { EventController } from "../controllers/event.controller.js";
+import { container } from "../container.js";
+import type { EventController } from "../controllers/event.controller.js";
 
 const router = Router();
 
-const eventController = new EventController();
+const eventController = container.resolve<EventController>("eventController");
 
-router.get("/", eventController.getAllEvents);
-router.get("/:id", eventController.getEventById);
+router.get("/", eventController.getAllEvents.bind(eventController));
+
+router.get("/:id", eventController.getEventById.bind(eventController));
 
 export default router;

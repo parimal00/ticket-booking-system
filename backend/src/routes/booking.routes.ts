@@ -1,26 +1,27 @@
 import { Router } from "express";
 
-import { BookingController } from "../controllers/booking.controller.js";
 import { validate } from "../middlewares/validate.middleware.js";
 import { createBookingSchema } from "../validators/booking.validator.js";
+import { container } from "../container.js";
+import type { BookingController } from "../controllers/booking.controller.js";
 
 const router = Router();
-const bookingController = new BookingController();
+const bookingController = container.resolve<BookingController>("bookingController");
 
 router.post(
   "/",
   validate(createBookingSchema),
-  bookingController.createBooking,
+  bookingController.createBooking.bind(bookingController),
 );
 
 router.get(
-    "/",
-    bookingController.getBookings,
+  "/",
+  bookingController.getBookings.bind(bookingController),
 );
 
 router.post(
-    "/:id/pay",
-    bookingController.processPayment
+  "/:id/pay",
+  bookingController.processPayment.bind(bookingController),
 );
 
 export default router;
