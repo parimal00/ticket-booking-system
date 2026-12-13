@@ -7,7 +7,8 @@ import type { BookingResponseDTO } from "../dtos/booking-response.dto.js";
 import type { PaymentProcessor } from "./payment/payment-processor.interface.js";
 import { BookingMapper } from "../mappers/booking.mapper.js";
 import type { PoolClient } from "pg";
-import type { BookingHistoryResponseDTO, BookingRow, TicketInventoryRow } from "@ticket-booking/shared";
+import type { BookingHistoryResponseDTO, BookingRow, LockedTicketInventoryRow, TicketInventoryRow } from "@ticket-booking/shared";
+import type { PaymentResult } from "./payment.service.js";
 
 interface BookingServiceDependencies {
     bookingRepository: BookingRepositoryInterface;
@@ -31,6 +32,7 @@ export class BookingService {
         this.pool = pool;
     }
 
+
     async createBooking(
         userId: string,
         idempotencyKey: string,
@@ -41,7 +43,7 @@ export class BookingService {
         try {
             await client.query("BEGIN");
 
-            // Prevent concurrent requests with the same idempotency key from creating duplicate bookings.
+            // Prevent duplicate bookings from concurrent requests.
             await this.bookingRepository.lockIdempotencyKey(
                 client,
                 userId,
@@ -62,12 +64,12 @@ export class BookingService {
                 return existingBooking;
             }
 
-            // Sort ticket tier ids for consistent locking and prevent deadlocks.
+            // Sort ticket tier IDs for consistent lock ordering.
             const ticketTierIds = bookingData.items
                 .map((item) => item.ticketTierId)
                 .sort((a, b) => a - b);
 
-            // Lock the selected inventory rows until the transaction is completed to prevent race conditions.
+            // Lock inventory rows before calculating availability.
             const inventory = await this.bookingRepository.findInventoryForUpdate(
                 client,
                 bookingData.eventId,
@@ -81,23 +83,49 @@ export class BookingService {
                 );
             }
 
-            // Create a lookup so we can quickly find inventory by ticket tier ID.
             const inventoryByTierId = new Map(
                 inventory.map((item) => [item.ticket_tier_id, item]),
             );
 
+            // Calculate availability after acquiring the inventory locks.
+            const availability =
+                await this.bookingRepository.findInventoryAvailability(
+                    client,
+                    ticketTierIds,
+                );
+
+            const availabilityByTierId = new Map(
+                availability.map((item) => [
+                    Number(item.ticket_tier_id),
+                    item.available_quantity,
+                ]),
+            );
+
+            // Validate that enough tickets are available.
+            for (const item of bookingData.items) {
+                console.log("item", item)
+                console.log("availabilityByTierId", availabilityByTierId)
+                const availableQuantity = availabilityByTierId.get(
+                    item.ticketTierId,
+                );
+
+                console.log("available_quanityt", availableQuantity)
+                if (
+                    availableQuantity === undefined ||
+                    availableQuantity < item.quantity
+                ) {
+                    throw new AppError(
+                        "Not enough tickets available for the selected ticket tier",
+                        409,
+                    );
+                }
+            }
+
             const totalAmountCents = this.validateAndCalculateTotal(
                 bookingData.items,
                 inventoryByTierId,
+                availabilityByTierId,
             );
-
-            for (const item of bookingData.items) {
-                await this.bookingRepository.updateInventory(
-                    client,
-                    item.ticketTierId,
-                    item.quantity,
-                );
-            }
 
             // Give the customer 10 minutes to complete payment.
             const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
@@ -108,7 +136,6 @@ export class BookingService {
                 idempotencyKey,
                 "pending",
                 totalAmountCents,
-                expiresAt,
             );
 
             const bookingItems = BookingMapper.toBookingItemRecords(
@@ -122,6 +149,14 @@ export class BookingService {
                 bookingItems,
             );
 
+            // Create temporary reservations instead of decrementing inventory.
+            await this.bookingRepository.insertTicketReservations(
+                client,
+                booking.id,
+                bookingItems,
+                expiresAt,
+            );
+
             const response: BookingResponseDTO = {
                 id: booking.id,
                 eventId: bookingData.eventId,
@@ -132,7 +167,7 @@ export class BookingService {
                 ),
                 totalAmountCents,
                 createdAt: booking.created_at.toISOString(),
-                expiresAt: booking.expires_at?.toISOString() ?? null,
+                expiresAt: expiresAt.toISOString(),
             };
 
             await client.query("COMMIT");
@@ -154,7 +189,7 @@ export class BookingService {
         let booking: BookingRow | null = null;
         let reservationExpired = false;
 
-        // TRANSACTION A: Claim the booking.
+        // TRANSACTION A: Validate and claim the booking.
         const client = await this.pool.connect();
 
         try {
@@ -177,24 +212,40 @@ export class BookingService {
                 );
             }
 
-            if (
-                !booking.expires_at ||
-                booking.expires_at <= new Date()
-            ) {
-                // Release the reserved inventory when the reservation expires.
-                const bookingItems =
-                    await this.bookingRepository.findBookingItems(
-                        client,
-                        bookingId,
+            const reservations =
+                await this.bookingRepository.findReservationsByBookingIdForUpdate(
+                    client,
+                    bookingId,
+                );
+
+            const bookingItems =
+                await this.bookingRepository.findBookingItems(
+                    client,
+                    bookingId,
+                );
+
+            const allReservationsValid =
+                reservations.length > 0 &&
+                reservations.length === bookingItems.length &&
+                reservations.every((reservation) => {
+                    const matchingItem = bookingItems.find(
+                        (item) =>
+                            item.ticketTierId === reservation.ticket_tier_id,
                     );
 
-                for (const item of bookingItems) {
-                    await this.bookingRepository.restoreInventory(
-                        client,
-                        item.ticketTierId,
-                        item.quantity,
+                    return (
+                        reservation.status === "active" &&
+                        reservation.expires_at > new Date() &&
+                        matchingItem !== undefined &&
+                        matchingItem.quantity === reservation.reserved_quantity
                     );
-                }
+                });
+
+            if (!allReservationsValid) {
+                await this.bookingRepository.releaseReservations(
+                    client,
+                    bookingId,
+                );
 
                 await this.bookingRepository.updateBookingStatus(
                     client,
@@ -204,7 +255,6 @@ export class BookingService {
 
                 reservationExpired = true;
             } else {
-                // Claim the booking so another request cannot process it.
                 await this.bookingRepository.updateBookingStatus(
                     client,
                     bookingId,
@@ -228,12 +278,54 @@ export class BookingService {
             throw new Error("Booking could not be loaded");
         }
 
-        const paymentResult = await this.paymentProcessor.processPayment(
-            booking.total_amount_cents,
-            `booking_${bookingId}`,
-        );
+        // PAYMENT: Execute outside the database transaction.
+        let paymentResult: PaymentResult;
 
-        // Finalize the booking.
+        try {
+            paymentResult = await this.paymentProcessor.processPayment(
+                booking.total_amount_cents,
+                `booking_${bookingId}`,
+            );
+        } catch (error) {
+            // PAYMENT EXCEPTION: Release reservations if payment
+            // is definitely known to have failed.
+            const failureClient = await this.pool.connect();
+
+            try {
+                await failureClient.query("BEGIN");
+
+                const currentBooking =
+                    await this.bookingRepository.findBookingByIdForUpdate(
+                        failureClient,
+                        bookingId,
+                        userId,
+                    );
+
+                if (currentBooking?.status === "processing") {
+                    await this.bookingRepository.releaseReservations(
+                        failureClient,
+                        bookingId,
+                    );
+
+                    await this.bookingRepository.updateBookingStatus(
+                        failureClient,
+                        bookingId,
+                        "failed",
+                    );
+                }
+
+                await failureClient.query("COMMIT");
+            } catch (finalizationError) {
+                await failureClient.query("ROLLBACK");
+                throw finalizationError;
+            } finally {
+                failureClient.release();
+            }
+
+            throw error;
+        }
+
+        // TRANSACTION B: Finalize the booking.
         const finalizeClient = await this.pool.connect();
 
         try {
@@ -246,34 +338,47 @@ export class BookingService {
                     userId,
                 );
 
-            if (!currentBooking || currentBooking.status != "processing") {
+            if (!currentBooking || currentBooking.status !== "processing") {
                 throw new AppError(
                     "Booking is no longer available for finalization",
                     409,
                 );
             }
 
+            const reservations =
+                await this.bookingRepository.findReservationsByBookingIdForUpdate(
+                    finalizeClient,
+                    bookingId,
+                );
+
+            if (
+                reservations.length === 0 ||
+                reservations.some(
+                    (reservation) => reservation.status !== "active",
+                )
+            ) {
+                throw new AppError(
+                    "Booking reservations are no longer valid",
+                    409,
+                );
+            }
+
             if (paymentResult.success) {
+                await this.bookingRepository.confirmReservations(
+                    finalizeClient,
+                    bookingId,
+                );
+
                 await this.bookingRepository.updateBookingStatus(
                     finalizeClient,
                     bookingId,
                     "confirmed",
                 );
             } else {
-                const bookingItems =
-                    await this.bookingRepository.findBookingItems(
-                        finalizeClient,
-                        bookingId,
-                    );
-
-                // Restore all reserved tickets.
-                for (const item of bookingItems) {
-                    await this.bookingRepository.restoreInventory(
-                        finalizeClient,
-                        item.ticketTierId,
-                        item.quantity,
-                    );
-                }
+                await this.bookingRepository.releaseReservations(
+                    finalizeClient,
+                    bookingId,
+                );
 
                 await this.bookingRepository.updateBookingStatus(
                     finalizeClient,
@@ -290,7 +395,7 @@ export class BookingService {
             finalizeClient.release();
         }
 
-        // Fetch the finalized booking and construct its response DTO.
+        // FETCH: Return the finalized booking.
         const responseClient = await this.pool.connect();
 
         try {
@@ -365,7 +470,8 @@ export class BookingService {
 
     private validateAndCalculateTotal(
         items: CreateBookingRequestDTO["items"],
-        inventoryByTierId: Map<number, TicketInventoryRow>,
+        inventoryByTierId: Map<number, LockedTicketInventoryRow>,
+        availabilityByTierId: Map<number, number>,
     ): number {
         let totalAmountCents = 0;
 
@@ -378,7 +484,14 @@ export class BookingService {
                 throw new AppError("Invalid ticket tier", 400);
             }
 
-            if (ticketInventory.available_quantity < requestedItem.quantity) {
+            const availableQuantity = availabilityByTierId.get(
+                requestedItem.ticketTierId,
+            );
+
+            if (
+                availableQuantity === undefined ||
+                availableQuantity < requestedItem.quantity
+            ) {
                 throw new AppError(
                     `Insufficient tickets available for ${ticketInventory.ticket_tier_name}`,
                     409,

@@ -1,4 +1,4 @@
-import type { EventRow } from "../../types/event.types.js";
+import type { EventRow } from "@ticket-booking/shared";
 
 export interface EventRepositoryInterface {
   findAll(): Promise<EventRow[]>;

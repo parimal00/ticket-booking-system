@@ -1,4 +1,4 @@
-import type { BookingHistoryResponseDTO, BookingHistoryRow, BookingItemRecord, ExistingBookingRow, TicketInventoryRow } from "@ticket-booking/shared"
+import type { BookingHistoryResponseDTO, BookingHistoryRow, BookingItemRecord, ExistingBookingRow, LockedTicketInventoryRow, TicketInventoryRow } from "@ticket-booking/shared"
 import type { BookingItemResponseDTO, BookingResponseDTO } from "../dtos/booking-response.dto.js";
 import type { CreateBookingRequestDTO } from "../dtos/booking-request.dto.js";
 import { AppError } from "../utils/app-error.js";
@@ -6,7 +6,7 @@ import { AppError } from "../utils/app-error.js";
 export class BookingMapper {
     static toBookingItemResponseDTO(
         items: BookingItemRecord[],
-        inventoryByTierId: Map<number, TicketInventoryRow>,
+        inventoryByTierId: Map<number, LockedTicketInventoryRow>,
     ): BookingItemResponseDTO[] {
         return items.map((item) => {
             const ticketInventory = inventoryByTierId.get(item.ticketTierId);
@@ -53,7 +53,7 @@ export class BookingMapper {
 
     static toBookingItemRecords(
         items: CreateBookingRequestDTO["items"],
-        inventoryByTierId: Map<number, TicketInventoryRow>,
+        inventoryByTierId: Map<number, LockedTicketInventoryRow>,
     ): BookingItemRecord[] {
         return items.map((item) => {
             const ticketInventory = inventoryByTierId.get(item.ticketTierId);

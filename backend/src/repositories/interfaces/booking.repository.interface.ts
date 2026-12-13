@@ -2,10 +2,11 @@ import type { PoolClient } from "pg";
 import type {
     BookingRow,
     BookingItemRecord,
-    TicketInventoryRow,
-    BookingHistoryResponseDTO,
     ExistingBookingRow,
     BookingHistoryRow,
+    TicketReservationRow,
+    TicketInventoryAvailabilityRow,
+    LockedTicketInventoryRow,
 } from "@ticket-booking/shared";
 
 export interface BookingRepositoryInterface {
@@ -13,15 +14,41 @@ export interface BookingRepositoryInterface {
         client: PoolClient,
         eventId: number,
         ticketTierIds: number[],
-    ): Promise<TicketInventoryRow[]>;
+    ): Promise<LockedTicketInventoryRow[]>;
 
+    findInventoryAvailability(
+        client: PoolClient,
+        ticketTierIds: number[],
+    ): Promise<TicketInventoryAvailabilityRow[]>;
+
+    insertTicketReservations(
+        client: PoolClient,
+        bookingId: number,
+        items: BookingItemRecord[],
+        expiresAt: Date,
+    ): Promise<void>;
+
+
+    findReservationsByBookingIdForUpdate(
+        client: PoolClient,
+        bookingId: number,
+    ): Promise<TicketReservationRow[]>;
+
+    confirmReservations(
+        client: PoolClient,
+        bookingId: number,
+    ): Promise<void>;
+
+    releaseReservations(
+        client: PoolClient,
+        bookingId: number,
+    ): Promise<void>;
     createBooking(
         client: PoolClient,
         userId: string,
         idempotencyKey: string,
         status: "confirmed" | "failed" | "pending" | "processing" | "expired",
         totalAmountCents: number,
-        expiresAt: Date | null,
     ): Promise<BookingRow>;
 
     findBookingByIdForUpdate(
@@ -36,22 +63,10 @@ export interface BookingRepositoryInterface {
         status: "pending" | "confirmed" | "failed" | "expired" | "processing",
     ): Promise<void>;
 
-    restoreInventory(
-        client: PoolClient,
-        ticketTierId: number,
-        quantity: number,
-    ): Promise<void>;
-
     insertBookingItems(
         client: PoolClient,
         bookingId: number,
         items: BookingItemRecord[],
-    ): Promise<void>;
-
-    updateInventory(
-        client: PoolClient,
-        ticketTierId: number,
-        quantity: number,
     ): Promise<void>;
 
     lockIdempotencyKey(
