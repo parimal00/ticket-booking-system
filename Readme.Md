@@ -273,4 +273,4 @@ To achieve this, we can:
 
 ## Installation
 
-For detailed installation and setup instructions, see the [Installation Guide](./installation.md).
+For detailed installation and setup instructions, see the [Installation Guide](./installation.Md).
