@@ -65,7 +65,9 @@ npm run seed
 
 ### 5. Frontend Setup
 
-Open another terminal from the project root and navigate to the frontend directory.
+Open a new terminal and navigate to the project root (ticket-booking-system).
+
+Then navigate to the frontend directory:
 
 ```bash
 cd frontend
