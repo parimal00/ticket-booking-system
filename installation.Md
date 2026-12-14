@@ -15,7 +15,23 @@ git clone git@github.com:parimal00/ticket-booking-system.git
 cd ticket-booking-system
 ```
 
-### 2. Backend Setup
+### 2. Install dependencies
+
+Run this from the project root. This installs dependencies for all workspaces.
+
+```bash
+npm install
+```
+
+### 3. Build the shared package
+
+The backend and frontend depend on the shared package, so build it first.
+
+```bash
+npm run build:shared
+```
+
+### 4. Backend Setup
 
 ```bash
 cd backend
@@ -47,7 +63,7 @@ Run the seed
 npm run seed
 ```
 
-### 3. Frontend Setup
+### 5. Frontend Setup
 
 Open another terminal from the project root and navigate to the frontend directory.
 
@@ -59,7 +75,7 @@ npm run dev
 
 The frontend should be configured to communicate with the backend API.
 
-### 4. TypeScript Check
+### 6. TypeScript Check
 
 From the backend directory:
 
