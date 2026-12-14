@@ -72,10 +72,21 @@ Then navigate to the frontend directory:
 ```bash
 cd frontend
 npm install
-npm run dev
 ```
 
-The frontend should be configured to communicate with the backend API.
+Create your frontend environment file:
+
+```bash
+cp .env.example .env
+```
+
+Update VITE_API_URL in the .env file 
+
+Start the frontend:
+
+```bash
+npm run dev
+```
 
 ### 6. TypeScript Check
 

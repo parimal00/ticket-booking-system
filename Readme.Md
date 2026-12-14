@@ -270,3 +270,7 @@ To achieve this, we can:
 - Avoid making external API calls while holding database transactions open.
 
 - We should also use load testing to identify bottlenecks and measure whether the application can meet the 500 ms p95 target.
+
+## Installation
+
+For detailed installation and setup instructions, see the [Installation Guide](./installation.md).
