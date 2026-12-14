@@ -74,13 +74,6 @@ const MockPaymentPage = () => {
                                 >
                                     Pay Now — {formatPrice(booking.totalAmountCents)}
                                 </button>
-
-                                <button
-                                    onClick={() => navigate("/")}
-                                    className="w-full rounded-lg px-5 py-3 font-medium text-gray-600 transition hover:bg-gray-100"
-                                >
-                                    Cancel Payment
-                                </button>
                             </div>
                         </section>
 
