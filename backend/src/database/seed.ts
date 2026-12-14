@@ -46,7 +46,7 @@ async function seed(): Promise<void> {
         `
         INSERT INTO ticket_inventory (
           ticket_tier_id,
-          total_quantity,
+          total_quantity
         )
         VALUES ($1, $2)
         `,
