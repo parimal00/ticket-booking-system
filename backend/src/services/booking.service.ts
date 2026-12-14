@@ -293,14 +293,14 @@ export class BookingService {
         bookingData: CreateBookingRequestDTO,
     ): void {
         const sameItems =
-            existingBooking.eventId === bookingData.eventId &&
-            existingBooking.items.length === bookingData.items.length &&
+            existingBooking.eventId == bookingData.eventId &&
+            existingBooking.items.length == bookingData.items.length &&
             existingBooking.items.every((existingItem) =>
                 bookingData.items.some(
                     (requestedItem) =>
-                        requestedItem.ticketTierId ===
+                        requestedItem.ticketTierId ==
                             existingItem.ticketTierId &&
-                        requestedItem.quantity === existingItem.quantity,
+                        requestedItem.quantity == existingItem.quantity,
                 ),
             );
 
