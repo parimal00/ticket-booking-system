@@ -57,6 +57,7 @@ export class BookingService {
             );
 
             if (existingBooking) {
+                //we are validating the request to ensure that the same idempotency key is not used for a different request
                 this.validateIdempotentRequest(existingBooking, bookingData);
                 return existingBooking;
             }
