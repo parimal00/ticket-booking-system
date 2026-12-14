@@ -1,4 +1,5 @@
-import type { BookingHistoryResponseDTO, BookingHistoryRow, BookingItemRecord, ExistingBookingRow, LockedTicketInventoryRow, TicketInventoryRow } from "@ticket-booking/shared"
+import type { BookingHistoryResponseDTO } from "@ticket-booking/shared"
+import type {  BookingHistoryRow, BookingItemRecord, ExistingBookingRow, LockedTicketInventoryRow, TicketInventoryRow } from "../types/booking.types.js"
 import type { BookingItemResponseDTO, BookingResponseDTO } from "../dtos/booking-response.dto.js";
 import type { CreateBookingRequestDTO } from "../dtos/booking-request.dto.js";
 import { AppError } from "../utils/app-error.js";

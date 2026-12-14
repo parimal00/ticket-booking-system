@@ -5,14 +5,12 @@ import type { BookingRepositoryInterface } from "./interfaces/booking.repository
 import type {
     BookingRow,
     BookingItemRecord,
-    TicketInventoryRow,
     ExistingBookingRow,
-    BookingHistoryResponseDTO,
     BookingHistoryRow,
     TicketReservationRow,
     TicketInventoryAvailabilityRow,
     LockedTicketInventoryRow,
-} from "@ticket-booking/shared";
+} from "../types/booking.types.js";
 
 export class BookingRepository implements BookingRepositoryInterface {
     async findInventoryForUpdate(

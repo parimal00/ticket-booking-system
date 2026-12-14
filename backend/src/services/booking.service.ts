@@ -1,9 +1,11 @@
 import type { Pool, PoolClient } from "pg";
 import type {
     BookingHistoryResponseDTO,
+} from "@ticket-booking/shared";
+import type {
     BookingRow,
     LockedTicketInventoryRow,
-} from "@ticket-booking/shared";
+} from "../types/booking.types.js";
 import { withTransaction } from "../database/with-transaction.js";
 import { BookingMapper } from "../mappers/booking.mapper.js";
 import type { BookingRepositoryInterface } from "../repositories/interfaces/booking.repository.interface.js";

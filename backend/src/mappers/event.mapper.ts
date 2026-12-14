@@ -1,4 +1,4 @@
-import type { EventRow } from "@ticket-booking/shared"; 
+import type { EventRow } from "../types/event.types.js"; 
 import type { EventResponseDTO } from "../dtos/event-response.dto.js";
 
 export class EventMapper {

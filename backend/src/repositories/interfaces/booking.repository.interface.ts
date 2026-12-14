@@ -7,7 +7,7 @@ import type {
     TicketReservationRow,
     TicketInventoryAvailabilityRow,
     LockedTicketInventoryRow,
-} from "@ticket-booking/shared";
+} from "../../types/booking.types.js";
 
 export interface BookingRepositoryInterface {
     findInventoryForUpdate(
